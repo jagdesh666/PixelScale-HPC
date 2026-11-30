@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///E:/PDC_PROJECT/PixelScale-HPC/docs/PROJECT_PROPOSAL.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>PDC Project Proposal — PixelScale HPC</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; max-width: 820px; margin: 24px auto; line-height: 1.42; font-size: 13px; }
+  h1 { font-size: 20px; color: #0f172a; border-bottom: 2px solid #4f46e5; padding-bottom: 6px; margin-bottom: 10px; }
+  h2 { font-size: 14px; color: #312e81; margin-top: 14px; margin-bottom: 5px; border-left: 3px solid #4f46e5; padding-left: 8px; }
+  .meta-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 4px; }
+  @media print { body { margin: 0.4in; } }
+</style>
+</head>
+<body>
+  <h1>PDC Project Proposal: PixelScale HPC</h1>
+  <div class="meta-box">
+    <div><strong>Project Title:</strong> PixelScale HPC — Hybrid Distributed Large-Scale Image Processing &amp; Benchmarking Framework</div>
+    <div class="meta-grid" style="margin-top:6px;">
+      <div><strong>Parallel Model:</strong> Hybrid (MPI + OpenMP)</div>
+      <div><strong>Language / Tools:</strong> C++17, MS-MPI, OpenMP, Python</div>
+      <div><strong>Problem Size:</strong> 4096×4096 to 8192×8192 RGB (~50–200 MB)</div>
+      <div><strong>Group Members:</strong> [Your Name — Roll No]</div>
+    </div>
+  </div>
+
+  <h2>1. Problem Statement &amp; Objectives</h2>
+  <p>High-resolution spatial image filtering (Sobel, Gaussian, Laplacian, Emboss) requires millions of multiply-accumulate operations per frame. Single-threaded execution underutilizes modern multi-core CPUs and cache hierarchies. This project designs and benchmarks a custom, from-scratch C++17 convolution engine comparing <strong>Sequential</strong>, <strong>OpenMP-only</strong>, <strong>MPI-only</strong>, and <strong>Hybrid (MPI + OpenMP)</strong> execution models.</p>
+
+  <h2>2. Parallelization &amp; Communication Strategy</h2>
+  <ul>
+    <li><strong>Distributed Memory (MPI):</strong> Supports uneven 1D Row Partitioning (<code>MPI_Scatterv</code>/<code>MPI_Gatherv</code>) and 2D Cartesian Block Partitioning (<code>MPI_Cart_create</code>) with <code>MPI_Type_vector</code> derived datatypes for non-contiguous column halos.</li>
+    <li><strong>Ghost-Cell Halo Exchange:</strong> Non-blocking <code>MPI_Irecv</code>/<code>MPI_Isend</code> overlapped with interior pixel computation to prevent boundary seam errors and hide communication latency.</li>
+    <li><strong>Shared Memory (OpenMP):</strong> Uses <code>MPI_THREAD_FUNNELED</code> so each MPI rank parallelizes cache-blocked 2D sub-tiles (256×256) across CPU threads via <code>#pragma omp parallel for</code>.</li>
+    <li><strong>Large-Scale Batch &amp; Parallel I/O:</strong> Dynamic Master-Worker task queue and collective <code>MPI_File_read_at_all</code> / <code>MPI_File_write_at_all</code>.</li>
+  </ul>
+
+  <h2>3. Execution &amp; Evaluation Plan</h2>
+  <ul>
+    <li><strong>Correctness Verification:</strong> Automated comparison of parallel outputs against sequential baseline ensuring exact pixel equality (MSE = 0.0).</li>
+    <li><strong>Performance Benchmarking:</strong> Measure wall-clock time, Speedup <em>S(p)</em>, Parallel Efficiency <em>E(p)</em>, Throughput (MPix/s), and Communication Overhead across 1, 2, 4, and 8 workers (Strong &amp; Weak Scaling).</li>
+  </ul>
+
+
+</body></html>

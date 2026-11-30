@@ -1,0 +1,14 @@
+build/
+.venv/
+__pycache__/
+*.pyc
+dashboard/frontend/node_modules/
+dashboard/frontend/dist/
+dashboard/workspace/uploads/*
+dashboard/workspace/outputs/*
+examples/batch_input/
+examples/batch_output/
+examples/*.psraw
+*.exe
+*.obj
+.idea/

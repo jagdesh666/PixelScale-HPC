@@ -1,0 +1,21 @@
+{
+  "execution": {
+    "mode": "hybrid",
+    "omp_threads": 2
+  },
+  "partitioning": {
+    "strategy": "tile",
+    "tile_size": 256,
+    "schedule": "static"
+  },
+  "processing": {
+    "filter": "sobel",
+    "kernel_size": 3,
+    "sigma": 1.2,
+    "border_mode": "replicate"
+  },
+  "benchmark": {
+    "enabled": false,
+    "iterations": 3
+  }
+}

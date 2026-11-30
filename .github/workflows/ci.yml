@@ -1,0 +1,24 @@
+name: PixelScale HPC CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install HPC Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ libopenmpi-dev openmpi-bin libopencv-dev nlohmann-json3-dev python3-pip
+          pip install pytest fastapi httpx python-multipart pydantic
+      - name: Configure & Build C++ Engine
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Run C++ Unit & MPI Parallel Correctness Tests
+        run: |
+          mpirun --oversubscribe -n 4 ./build/bin/pixelscale_tests
+      - name: Run FastAPI Security & Integration Tests
+        run: |
+          pytest tests/test_api.py
